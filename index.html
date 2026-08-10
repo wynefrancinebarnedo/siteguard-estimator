@@ -6,7 +6,9 @@
 <title>SiteGuard Supply — Site Safety Equipment Estimator</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.js"></script>
 <style>
   :root{
     --yellow:#F5B700;
@@ -218,6 +220,7 @@
   .estimator-footer-row{
     display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;
   }
+  .quote-btn-group{display:flex;gap:10px;flex-wrap:wrap;}
   .estimator-footer p{font-size:12.5px;color:var(--steel);max-width:420px;}
 
   /* ---------- Categories (by body part, real OSHA grouping) ---------- */
@@ -339,8 +342,11 @@
             </div>
           </div>
           <div class="estimator-footer-row">
-            <p>Prices are catalog estimates for planning purposes. Download a formal itemized quote as an Excel file.</p>
-            <a class="btn btn-primary" href="#" id="quoteBtn">Download Formal Quote (.xlsx)</a>
+            <p>Prices are catalog estimates for planning purposes. Download a formal itemized quote.</p>
+            <div class="quote-btn-group">
+              <a class="btn btn-outline" href="#" id="quoteBtnPdf">Download PDF</a>
+              <a class="btn btn-primary" href="#" id="quoteBtn">Download Excel</a>
+            </div>
           </div>
         </div>
       </div>
@@ -498,20 +504,30 @@
   [workers, duration, perimeter, jobtype].forEach(el => el.addEventListener('input', calc));
   calc();
 
-  // ---- Excel quote export ----
+  // ---- Shared quote header info ----
+  function getQuoteMeta(est){
+    return {
+      clientName: document.getElementById('clientName').value.trim() || 'Untitled Site',
+      companyName: document.getElementById('companyName').value.trim() || '—',
+      date: new Date().toLocaleDateString('en-US', { year:'numeric', month:'long', day:'numeric' }),
+    };
+  }
+  function safeFileName(name){
+    return name.replace(/[^a-z0-9]+/gi, '_').replace(/^_+|_+$/g, '') || 'Quote';
+  }
+
+  // ---- Excel quote export (styled: bold headers, bold totals, shaded table header) ----
   document.getElementById('quoteBtn').addEventListener('click', function(e){
     e.preventDefault();
     const est = buildEstimate();
-    const clientName = document.getElementById('clientName').value.trim() || 'Untitled Site';
-    const companyName = document.getElementById('companyName').value.trim() || '—';
-    const today = new Date().toLocaleDateString('en-US', { year:'numeric', month:'long', day:'numeric' });
+    const q = getQuoteMeta(est);
 
     const rows = [
       ['SITEGUARD SUPPLY — SITE SAFETY EQUIPMENT QUOTE'],
       [],
-      ['Client / Site', clientName],
-      ['Company', companyName],
-      ['Date', today],
+      ['Client / Site', q.clientName],
+      ['Company', q.companyName],
+      ['Date', q.date],
       ['Project Type', est.meta.jobType],
       ['Crew Size', est.meta.workers],
       ['Duration (weeks)', est.meta.duration],
@@ -519,24 +535,96 @@
       [],
       ['Category', 'Item', 'Qty', 'Unit Price', 'Line Total'],
     ];
+    const headerRowIdx = rows.length - 1;
 
-    est.items.forEach(it => {
-      rows.push([it.cat, it.name, it.qty, it.unit, it.lineTotal]);
-    });
+    est.items.forEach(it => rows.push([it.cat, it.name, it.qty, it.unit, it.lineTotal]));
+    const itemsEndIdx = rows.length - 1;
 
     rows.push([]);
+    const totalRowIdx = rows.length;
     rows.push(['', '', '', 'ESTIMATED TOTAL', est.total]);
     rows.push([]);
     rows.push(['Prices are catalog estimates for planning purposes and may change based on site conditions, volume, and lead times.']);
 
     const ws = XLSX.utils.aoa_to_sheet(rows);
     ws['!cols'] = [ {wch:16}, {wch:32}, {wch:8}, {wch:14}, {wch:14} ];
+    ws['!merges'] = [ { s:{r:0,c:0}, e:{r:0,c:4} } ];
+
+    const cell = (r, c) => XLSX.utils.encode_cell({ r, c });
+    const setStyle = (r, c, style) => { if (ws[cell(r,c)]) ws[cell(r,c)].s = style; };
+
+    setStyle(0, 0, { font: { bold: true, sz: 14 } });
+    for (let r = 2; r <= 8; r++) setStyle(r, 0, { font: { bold: true } });
+    for (let c = 0; c < 5; c++) {
+      setStyle(headerRowIdx, c, {
+        font: { bold: true, color: { rgb: 'FFFFFF' } },
+        fill: { fgColor: { rgb: '16140F' } },
+      });
+    }
+    for (let c = 3; c <= 4; c++) {
+      setStyle(totalRowIdx, c, { font: { bold: true }, fill: { fgColor: { rgb: 'F5B700' } } });
+    }
 
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, 'Quote');
+    XLSX.writeFile(wb, `SiteGuard_Quote_${safeFileName(q.clientName)}.xlsx`);
+  });
 
-    const safeName = clientName.replace(/[^a-z0-9]+/gi, '_').replace(/^_+|_+$/g, '') || 'Quote';
-    XLSX.writeFile(wb, `SiteGuard_Quote_${safeName}.xlsx`);
+  // ---- PDF quote export ----
+  document.getElementById('quoteBtnPdf').addEventListener('click', function(e){
+    e.preventDefault();
+    const est = buildEstimate();
+    const q = getQuoteMeta(est);
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(16);
+    doc.text('SITEGUARD SUPPLY', 14, 18);
+    doc.setFontSize(10.5);
+    doc.text('Site Safety Equipment Quote', 14, 25);
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9.5);
+    const metaLines = [
+      ['Client / Site:', q.clientName],
+      ['Company:', q.companyName],
+      ['Date:', q.date],
+      ['Project Type:', est.meta.jobType],
+      ['Crew Size:', String(est.meta.workers)],
+      ['Duration (weeks):', String(est.meta.duration)],
+      ['Site Perimeter (ft):', String(est.meta.perimeter)],
+    ];
+    let y = 34;
+    metaLines.forEach(([label, val]) => {
+      doc.setFont('helvetica', 'bold');
+      doc.text(label, 14, y);
+      doc.setFont('helvetica', 'normal');
+      doc.text(val, 55, y);
+      y += 5.5;
+    });
+
+    const bodyRows = est.items.map(it => [
+      it.cat, it.name, String(it.qty), fmt(it.unit), fmt(it.lineTotal)
+    ]);
+
+    doc.autoTable({
+      startY: y + 4,
+      head: [['Category', 'Item', 'Qty', 'Unit Price', 'Line Total']],
+      body: bodyRows,
+      foot: [['', '', '', 'ESTIMATED TOTAL', fmt(est.total)]],
+      headStyles: { fillColor: [22, 20, 15], textColor: 255, fontStyle: 'bold' },
+      footStyles: { fillColor: [245, 183, 0], textColor: [22, 20, 15], fontStyle: 'bold' },
+      styles: { fontSize: 9.5, cellPadding: 3 },
+      columnStyles: { 2: { halign: 'right' }, 3: { halign: 'right' }, 4: { halign: 'right' } },
+    });
+
+    const finalY = doc.lastAutoTable.finalY || y + 20;
+    doc.setFontSize(8);
+    doc.setFont('helvetica', 'italic');
+    doc.text('Prices are catalog estimates for planning purposes and may change based on site conditions, volume, and lead times.', 14, finalY + 10, { maxWidth: 180 });
+
+    doc.save(`SiteGuard_Quote_${safeFileName(q.clientName)}.pdf`);
   });
 </script>
 
