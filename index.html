@@ -6,6 +6,7 @@
 <title>SiteGuard Supply — Site Safety Equipment Estimator</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
   :root{
     --yellow:#F5B700;
@@ -199,8 +200,22 @@
   .result-cat:first-of-type{margin-top:0;}
 
   .estimator-footer{
-    grid-column:1 / -1;padding:22px 38px;background:var(--paper);
+    grid-column:1 / -1;padding:26px 38px;background:var(--paper);
     border-top:1px solid var(--line);
+  }
+  .quote-fields{
+    display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px;
+  }
+  .quote-fields input{
+    width:100%;padding:11px 13px;font-family:'Inter',sans-serif;font-size:13.5px;
+    border:1.5px solid var(--black);border-radius:3px;background:var(--paper);color:var(--black);
+  }
+  .quote-fields label{
+    display:block;font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:12.5px;
+    text-transform:uppercase;letter-spacing:0.02em;margin-bottom:6px;
+  }
+  @media (max-width:560px){.quote-fields{grid-template-columns:1fr;}}
+  .estimator-footer-row{
     display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;
   }
   .estimator-footer p{font-size:12.5px;color:var(--steel);max-width:420px;}
@@ -313,8 +328,20 @@
           <div id="resultList"></div>
         </div>
         <div class="estimator-footer">
-          <p>Prices are catalog estimates for planning purposes. Get an exact quote with volume pricing and lead times.</p>
-          <a class="btn btn-primary" href="#" onclick="alert('This is a portfolio demo — quote requests are not connected to a live system.'); return false;">Request Formal Quote</a>
+          <div class="quote-fields">
+            <div>
+              <label for="clientName">Client / Site Name</label>
+              <input type="text" id="clientName" placeholder="e.g. Millbrook Logistics Yard">
+            </div>
+            <div>
+              <label for="companyName">Company</label>
+              <input type="text" id="companyName" placeholder="e.g. Alder Construction Co.">
+            </div>
+          </div>
+          <div class="estimator-footer-row">
+            <p>Prices are catalog estimates for planning purposes. Download a formal itemized quote as an Excel file.</p>
+            <a class="btn btn-primary" href="#" id="quoteBtn">Download Formal Quote (.xlsx)</a>
+          </div>
         </div>
       </div>
     </div>
@@ -405,22 +432,27 @@
 
   function fmt(n){ return '$' + n.toLocaleString('en-US', {maximumFractionDigits:0}); }
 
-  function calc(){
+  const jobLabels = {
+    site: 'Site / Building Construction',
+    road: 'Road / Highway',
+    utility: 'Utility / Trenching',
+    demo: 'Demolition',
+  };
+
+  // Single source of truth: recomputes the item list + total from current inputs.
+  // Used by both the live on-screen results and the Excel export, so they can never drift apart.
+  function buildEstimate(){
     const w = parseInt(workers.value, 10);
     const d = parseInt(duration.value, 10);
     const p = parseInt(perimeter.value, 10);
     const jf = jobFactors[jobtype.value];
-
-    workersVal.textContent = w;
-    durationVal.textContent = d;
-    perimeterVal.textContent = p;
 
     const gloveSets = w * Math.ceil(d / 4);
     const tapeRolls = Math.ceil((p * 1.1) / 300);
     const cones = Math.max(4, Math.ceil(p * jf.conesPerFt));
 
     const items = [
-      { cat:'Head', name:'Hard Hats', qty:w, unit:18, },
+      { cat:'Head', name:'Hard Hats', qty:w, unit:18 },
       { cat:'Body', name:'Hi-Vis Vests (Class 2)', qty:Math.ceil(w*1.15), unit:14 },
       { cat:'Eye', name:'Safety Glasses', qty:w, unit:6 },
       { cat:'Hand', name:'Work Glove Sets', qty:gloveSets, unit:9 },
@@ -430,27 +462,82 @@
     ];
 
     let total = 0;
+    items.forEach(it => { it.lineTotal = it.qty * it.unit; total += it.lineTotal; });
+
+    return {
+      meta: { workers: w, duration: d, perimeter: p, jobType: jobLabels[jobtype.value] },
+      items,
+      total,
+    };
+  }
+
+  function calc(){
+    const est = buildEstimate();
+
+    workersVal.textContent = est.meta.workers;
+    durationVal.textContent = est.meta.duration;
+    perimeterVal.textContent = est.meta.perimeter;
+
     let html = '';
     let lastCat = '';
-    items.forEach(it => {
-      const lineTotal = it.qty * it.unit;
-      total += lineTotal;
+    est.items.forEach(it => {
       if(it.cat !== lastCat){
         html += `<div class="result-cat">${it.cat}</div>`;
         lastCat = it.cat;
       }
       html += `<div class="result-line">
         <span class="item-name">${it.name}<span class="item-qty">× ${it.qty}</span></span>
-        <span class="item-price">${fmt(lineTotal)}</span>
+        <span class="item-price">${fmt(it.lineTotal)}</span>
       </div>`;
     });
 
     resultList.innerHTML = html;
-    totalAmount.innerHTML = fmt(total) + ' <small>est.</small>';
+    totalAmount.innerHTML = fmt(est.total) + ' <small>est.</small>';
   }
 
   [workers, duration, perimeter, jobtype].forEach(el => el.addEventListener('input', calc));
   calc();
+
+  // ---- Excel quote export ----
+  document.getElementById('quoteBtn').addEventListener('click', function(e){
+    e.preventDefault();
+    const est = buildEstimate();
+    const clientName = document.getElementById('clientName').value.trim() || 'Untitled Site';
+    const companyName = document.getElementById('companyName').value.trim() || '—';
+    const today = new Date().toLocaleDateString('en-US', { year:'numeric', month:'long', day:'numeric' });
+
+    const rows = [
+      ['SITEGUARD SUPPLY — SITE SAFETY EQUIPMENT QUOTE'],
+      [],
+      ['Client / Site', clientName],
+      ['Company', companyName],
+      ['Date', today],
+      ['Project Type', est.meta.jobType],
+      ['Crew Size', est.meta.workers],
+      ['Duration (weeks)', est.meta.duration],
+      ['Site Perimeter (ft)', est.meta.perimeter],
+      [],
+      ['Category', 'Item', 'Qty', 'Unit Price', 'Line Total'],
+    ];
+
+    est.items.forEach(it => {
+      rows.push([it.cat, it.name, it.qty, it.unit, it.lineTotal]);
+    });
+
+    rows.push([]);
+    rows.push(['', '', '', 'ESTIMATED TOTAL', est.total]);
+    rows.push([]);
+    rows.push(['Prices are catalog estimates for planning purposes and may change based on site conditions, volume, and lead times.']);
+
+    const ws = XLSX.utils.aoa_to_sheet(rows);
+    ws['!cols'] = [ {wch:16}, {wch:32}, {wch:8}, {wch:14}, {wch:14} ];
+
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Quote');
+
+    const safeName = clientName.replace(/[^a-z0-9]+/gi, '_').replace(/^_+|_+$/g, '') || 'Quote';
+    XLSX.writeFile(wb, `SiteGuard_Quote_${safeName}.xlsx`);
+  });
 </script>
 
 </body>
