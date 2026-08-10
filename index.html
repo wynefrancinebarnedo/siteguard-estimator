@@ -516,70 +516,48 @@
     return name.replace(/[^a-z0-9]+/gi, '_').replace(/^_+|_+$/g, '') || 'Quote';
   }
 
-  // ---- Excel quote export (styled: bold headers, bold totals, shaded table header) ----
+  // ---- Excel quote export (styled: bold headers, bold totals, shaded table header, all centered) ----
   document.getElementById('quoteBtn').addEventListener('click', function(e){
     e.preventDefault();
     const est = buildEstimate();
     const q = getQuoteMeta(est);
 
+    const CENTER = { horizontal: 'center', vertical: 'center' };
+    // Every cell gets its full style (including centering) at creation time — more reliable
+    // with this library than patching alignment onto cells after the fact.
+    function C(v, extra){
+      const t = typeof v === 'number' ? 'n' : 's';
+      return { v: (v === undefined || v === null) ? '' : v, t, s: Object.assign({ alignment: CENTER }, extra) };
+    }
+    const labelStyle = { font: { bold: true } };
+    const titleStyle = { font: { bold: true, sz: 14 } };
+    const headerStyle = { font: { bold: true, color: { rgb: 'FFFFFF' } }, fill: { fgColor: { rgb: '16140F' } } };
+    const totalStyle = { font: { bold: true, sz: 11 }, fill: { fgColor: { rgb: 'F5B700' } } };
+
     const rows = [
-      ['SITEGUARD SUPPLY — SITE SAFETY EQUIPMENT QUOTE'],
+      [ C('SITEGUARD SUPPLY — SITE SAFETY EQUIPMENT QUOTE', titleStyle) ],
       [],
-      ['Client / Site', q.clientName],
-      ['Company', q.companyName],
-      ['Date', q.date],
-      ['Project Type', est.meta.jobType],
-      ['Crew Size', est.meta.workers],
-      ['Duration (weeks)', est.meta.duration],
-      ['Site Perimeter (ft)', est.meta.perimeter],
+      [ C('Client / Site', labelStyle), C(q.clientName) ],
+      [ C('Company', labelStyle), C(q.companyName) ],
+      [ C('Date', labelStyle), C(q.date) ],
+      [ C('Project Type', labelStyle), C(est.meta.jobType) ],
+      [ C('Crew Size', labelStyle), C(est.meta.workers) ],
+      [ C('Duration (weeks)', labelStyle), C(est.meta.duration) ],
+      [ C('Site Perimeter (ft)', labelStyle), C(est.meta.perimeter) ],
       [],
-      ['Category', 'Item', 'Qty', 'Unit Price', 'Line Total'],
+      [ C('Category', headerStyle), C('Item', headerStyle), C('Qty', headerStyle), C('Unit Price', headerStyle), C('Line Total', headerStyle) ],
     ];
-    const headerRowIdx = rows.length - 1;
 
-    est.items.forEach(it => rows.push([it.cat, it.name, it.qty, it.unit, it.lineTotal]));
-    const itemsEndIdx = rows.length - 1;
+    est.items.forEach(it => rows.push([ C(it.cat), C(it.name), C(it.qty), C(it.unit), C(it.lineTotal) ]));
 
     rows.push([]);
-    const totalRowIdx = rows.length;
-    rows.push(['', '', '', 'ESTIMATED TOTAL', est.total]);
+    rows.push([ C(''), C(''), C(''), C('ESTIMATED TOTAL', totalStyle), C(est.total, totalStyle) ]);
     rows.push([]);
-    rows.push(['Prices are catalog estimates for planning purposes and may change based on site conditions, volume, and lead times.']);
+    rows.push([ C('Prices are catalog estimates for planning purposes and may change based on site conditions, volume, and lead times.', { font: { italic: true, sz: 9 } }) ]);
 
     const ws = XLSX.utils.aoa_to_sheet(rows);
     ws['!cols'] = [ {wch:16}, {wch:32}, {wch:8}, {wch:14}, {wch:14} ];
     ws['!merges'] = [ { s:{r:0,c:0}, e:{r:0,c:4} } ];
-
-    const cell = (r, c) => XLSX.utils.encode_cell({ r, c });
-    const setStyle = (r, c, style) => { if (ws[cell(r,c)]) ws[cell(r,c)].s = style; };
-
-    setStyle(0, 0, { font: { bold: true, sz: 14 } });
-    for (let r = 2; r <= 8; r++) setStyle(r, 0, { font: { bold: true } });
-    for (let c = 0; c < 5; c++) {
-      setStyle(headerRowIdx, c, {
-        font: { bold: true, color: { rgb: 'FFFFFF' } },
-        fill: { fgColor: { rgb: '16140F' } },
-      });
-    }
-    for (let c = 0; c <= 4; c++) {
-      setStyle(totalRowIdx, c, {
-        font: { bold: true, sz: 11 },
-        fill: { fgColor: { rgb: 'F5B700' } },
-      });
-    }
-
-    // Center-align every populated cell, merging with any bold/fill styling already set above.
-    const range = XLSX.utils.decode_range(ws['!ref']);
-    for (let r = range.s.r; r <= range.e.r; r++) {
-      for (let c = range.s.c; c <= range.e.c; c++) {
-        const addr = cell(r, c);
-        if (ws[addr]) {
-          ws[addr].s = Object.assign({}, ws[addr].s, {
-            alignment: { horizontal: 'center', vertical: 'center' },
-          });
-        }
-      }
-    }
 
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, 'Quote');
