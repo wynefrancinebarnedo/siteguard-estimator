@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SiteGuard Supply — Site Safety Equipment Estimator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --yellow:#F5B700;
+    --yellow-deep:#D9A200;
+    --black:#16140F;
+    --charcoal:#232019;
+    --orange:#E85D04;
+    --orange-deep:#C74E02;
+    --steel:#52585C;
+    --paper:#FAF7F0;
+    --paper-dim:#F0EBDD;
+    --line:#D9D2BE;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--paper);
+    color:var(--black);
+    font-family:'Inter',sans-serif;
+    line-height:1.5;
+    overflow-x:hidden;
+  }
+  h1,h2,h3,.stencil{
+    font-family:'Barlow Condensed',sans-serif;
+    text-transform:uppercase;
+    letter-spacing:0.01em;
+    font-weight:700;
+  }
+  .mono{font-family:'IBM Plex Mono',monospace;}
+  a{color:inherit;text-decoration:none;}
+  img,svg{display:block;max-width:100%;}
+  :focus-visible{outline:3px solid var(--orange);outline-offset:2px;}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 32px;}
+  button{font-family:inherit;cursor:pointer;}
+
+  /* hazard stripe bar */
+  .hazard-bar{
+    height:10px;
+    background:repeating-linear-gradient(45deg, var(--black) 0 14px, var(--yellow) 14px 28px);
+  }
+
+  /* ---------- Header ---------- */
+  header{
+    position:sticky;top:0;z-index:50;
+    background:var(--black);
+    border-bottom:1px solid #000;
+  }
+  .nav-row{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:16px 32px;max-width:1180px;margin:0 auto;
+  }
+  .brand{display:flex;align-items:center;gap:10px;color:var(--paper);}
+  .brand .badge{
+    width:30px;height:30px;background:var(--yellow);
+    display:flex;align-items:center;justify-content:center;
+    color:var(--black);font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:15px;
+    clip-path:polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  }
+  .brand span{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:19px;letter-spacing:0.02em;text-transform:uppercase;}
+  nav ul{display:flex;gap:30px;list-style:none;}
+  nav a{
+    color:var(--paper);font-size:13px;letter-spacing:0.06em;text-transform:uppercase;
+    font-family:'Barlow Condensed',sans-serif;font-weight:600;
+    opacity:.85;border-bottom:2px solid transparent;padding-bottom:4px;transition:opacity .15s,border-color .15s;
+  }
+  nav a:hover{opacity:1;border-color:var(--yellow);}
+  .nav-toggle{display:none;background:none;border:1px solid #444;color:var(--paper);padding:7px 12px;font-family:'IBM Plex Mono',monospace;font-size:11px;}
+  @media (max-width:760px){
+    nav ul{
+      position:fixed;inset:58px 0 0 0;background:var(--black);
+      flex-direction:column;padding:26px 32px;gap:20px;
+      opacity:0;pointer-events:none;transform:translateY(-6px);transition:opacity .2s,transform .2s;
+    }
+    nav ul.open{opacity:1;pointer-events:auto;transform:translateY(0);}
+    .nav-toggle{display:block;}
+  }
+
+  /* ---------- Hero ---------- */
+  .hero{padding:64px 0 56px;}
+  .hero-grid{display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:center;}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;
+    background:var(--yellow);color:var(--black);
+    font-family:'IBM Plex Mono',monospace;font-size:11.5px;font-weight:600;
+    padding:5px 10px;margin-bottom:20px;letter-spacing:0.02em;
+  }
+  .hero h1{font-size:clamp(32px,4.4vw,50px);line-height:1.05;margin-bottom:18px;}
+  .hero h1 .hl{color:var(--orange);}
+  .hero p.lede{font-size:16.5px;color:var(--steel);max-width:440px;margin-bottom:30px;}
+  .cta-row{display:flex;gap:14px;flex-wrap:wrap;}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:13px 24px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:14px;letter-spacing:0.03em;text-transform:uppercase;border-radius:3px;transition:transform .15s,background .15s;border:2px solid transparent;}
+  .btn-primary{background:var(--orange);color:var(--paper);}
+  .btn-primary:hover{background:var(--orange-deep);transform:translateY(-1px);}
+  .btn-outline{border-color:var(--black);color:var(--black);}
+  .btn-outline:hover{background:var(--black);color:var(--paper);}
+
+  .hero-fact{display:flex;gap:26px;margin-top:34px;flex-wrap:wrap;}
+  .hero-fact div{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--steel);}
+  .hero-fact strong{display:block;font-family:'Barlow Condensed',sans-serif;font-size:22px;color:var(--black);font-weight:700;}
+
+  .hero-art{
+    background:var(--black);border-radius:4px;padding:0;
+    position:relative;overflow:hidden;
+    aspect-ratio:4/3;
+  }
+  .hero-art::before{
+    content:'';position:absolute;top:0;left:0;right:0;height:8px;z-index:2;
+    background:repeating-linear-gradient(45deg, var(--yellow) 0 10px, var(--black) 10px 20px);
+  }
+  .hero-art img{
+    width:100%;height:100%;object-fit:cover;
+    filter:saturate(1.05) contrast(1.03);
+  }
+  .hero-art .credit{
+    position:absolute;bottom:10px;right:12px;z-index:2;
+    font-family:'IBM Plex Mono',monospace;font-size:9.5px;color:rgba(250,247,240,0.55);
+    background:rgba(0,0,0,0.35);padding:3px 7px;border-radius:2px;
+  }
+
+  @media (max-width:900px){.hero-grid{grid-template-columns:1fr;}}
+
+  /* ---------- Section shell ---------- */
+  section{padding:80px 0;}
+  .section-head{margin-bottom:44px;max-width:560px;}
+  .section-head .sh-tag{
+    font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--orange);margin-bottom:10px;font-weight:600;
+  }
+  .section-head h2{font-size:clamp(24px,3vw,32px);margin-bottom:12px;}
+  .section-head p{color:var(--steel);font-size:14.5px;}
+
+  /* ---------- Estimator ---------- */
+  .estimator{background:var(--paper-dim);}
+  .estimator-card{
+    background:var(--paper);
+    border:3px solid var(--black);
+    border-radius:4px;
+    overflow:hidden;
+  }
+  .estimator-strip{
+    height:9px;
+    background:repeating-linear-gradient(45deg, var(--yellow) 0 12px, var(--black) 12px 24px);
+  }
+  .estimator-body{display:grid;grid-template-columns:1fr 1fr;}
+  .estimator-inputs{padding:38px;border-right:1px solid var(--line);}
+  .estimator-results{padding:38px;background:var(--black);color:var(--paper);}
+  @media (max-width:900px){
+    .estimator-body{grid-template-columns:1fr;}
+    .estimator-inputs{border-right:none;border-bottom:1px solid var(--line);}
+  }
+
+  .field-group{margin-bottom:26px;}
+  .field-group label{
+    display:flex;justify-content:space-between;align-items:baseline;
+    font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:14px;text-transform:uppercase;letter-spacing:0.02em;margin-bottom:10px;
+  }
+  .field-group label .val{font-family:'IBM Plex Mono',monospace;color:var(--orange);font-size:15px;}
+  input[type="range"]{
+    width:100%;height:6px;background:var(--line);border-radius:3px;
+    appearance:none;outline:none;
+  }
+  input[type="range"]::-webkit-slider-thumb{
+    appearance:none;width:20px;height:20px;background:var(--orange);border-radius:50%;border:3px solid var(--paper);cursor:pointer;box-shadow:0 0 0 1px var(--black);
+  }
+  input[type="range"]::-moz-range-thumb{
+    width:20px;height:20px;background:var(--orange);border-radius:50%;border:3px solid var(--paper);cursor:pointer;box-shadow:0 0 0 1px var(--black);
+  }
+  select{
+    width:100%;padding:12px 14px;font-family:'Inter',sans-serif;font-size:14px;
+    border:1.5px solid var(--black);border-radius:3px;background:var(--paper);color:var(--black);
+  }
+
+  .result-total{
+    font-family:'IBM Plex Mono',monospace;
+    border-bottom:1px dashed #4A473C;padding-bottom:22px;margin-bottom:22px;
+  }
+  .result-total .label{font-size:11.5px;color:#B8B39F;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px;}
+  .result-total .amount{font-size:40px;color:var(--yellow);font-weight:600;}
+  .result-total .amount small{font-size:16px;color:#B8B39F;}
+
+  .result-line{
+    display:flex;justify-content:space-between;align-items:baseline;
+    font-size:13.5px;padding:8px 0;border-bottom:1px solid #2C2919;
+  }
+  .result-line .item-name{color:#E8E3D3;}
+  .result-line .item-qty{color:#8C876F;font-family:'IBM Plex Mono',monospace;font-size:12px;margin-left:6px;}
+  .result-line .item-price{font-family:'IBM Plex Mono',monospace;color:var(--paper);}
+  .result-cat{
+    font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:0.08em;color:var(--orange);
+    text-transform:uppercase;margin:18px 0 4px;
+  }
+  .result-cat:first-of-type{margin-top:0;}
+
+  .estimator-footer{
+    grid-column:1 / -1;padding:22px 38px;background:var(--paper);
+    border-top:1px solid var(--line);
+    display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;
+  }
+  .estimator-footer p{font-size:12.5px;color:var(--steel);max-width:420px;}
+
+  /* ---------- Categories (by body part, real OSHA grouping) ---------- */
+  .cat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);}
+  .cat-item{background:var(--paper);padding:30px 24px;}
+  .cat-item .tag{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--orange);margin-bottom:16px;display:block;}
+  .cat-item h3{font-size:17px;margin-bottom:8px;}
+  .cat-item p{font-size:13px;color:var(--steel);}
+  @media (max-width:900px){.cat-grid{grid-template-columns:1fr 1fr;}}
+  @media (max-width:560px){.cat-grid{grid-template-columns:1fr;}}
+
+  /* ---------- Compliance strip ---------- */
+  .compliance{background:var(--black);color:var(--paper);}
+  .compliance .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:30px;align-items:center;}
+  .compliance h2{font-size:22px;max-width:360px;}
+  .compliance-tags{display:flex;gap:14px;flex-wrap:wrap;}
+  .compliance-tags span{
+    border:1px solid #3A3628;padding:9px 16px;font-family:'IBM Plex Mono',monospace;font-size:12px;color:#B8B39F;
+  }
+
+  /* ---------- Footer ---------- */
+  footer{background:var(--charcoal);color:#7A7563;padding:26px 0;font-family:'IBM Plex Mono',monospace;font-size:11.5px;}
+  .foot-row{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav-row">
+    <div class="brand">
+      <span class="badge">SG</span>
+      <span>SiteGuard Supply</span>
+    </div>
+    <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="navList">MENU</button>
+    <nav>
+      <ul id="navList">
+        <li><a href="#estimator">Estimator</a></li>
+        <li><a href="#catalog">Catalog</a></li>
+        <li><a href="#compliance">Compliance</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<div class="hazard-bar"></div>
+
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow">⚠ SITE SAFETY ESTIMATOR</div>
+      <h1>Know what your site needs <span class="hl">before</span> crew shows up.</h1>
+      <p class="lede">Enter your crew size and job type. Get an exact PPE and signage list — with quantities and pricing — so you're not short a single hard hat on day one.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#estimator">Run the Estimator</a>
+        <a class="btn btn-outline" href="#catalog">Browse Catalog</a>
+      </div>
+      <div class="hero-fact">
+        <div><strong>1,400+</strong>SITES SUPPLIED</div>
+        <div><strong>48HR</strong>SHIP ON STOCK ITEMS</div>
+        <div><strong>OSHA</strong>ALIGNED CATEGORIES</div>
+      </div>
+    </div>
+    <div class="hero-art">
+      <img src="https://images.unsplash.com/photo-1646324554833-f0b6a479fa5d?fm=jpg&q=80&w=1400&auto=format&fit=crop" alt="Construction worker in a hard hat and safety gear working on site">
+      <span class="credit">Photo: Josh Olalde / Unsplash</span>
+    </div>
+  </div>
+</section>
+
+<section id="estimator" class="estimator">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="sh-tag">// LIVE ESTIMATOR</div>
+      <h2>Build your site's safety list</h2>
+      <p>Adjust the sliders — the list and total update as you go. This is an estimate; final quantities depend on site conditions and local code.</p>
+    </div>
+
+    <div class="estimator-card">
+      <div class="estimator-strip"></div>
+      <div class="estimator-body">
+        <div class="estimator-inputs">
+          <div class="field-group">
+            <label for="workers">Crew Size <span class="val" id="workersVal">12</span></label>
+            <input type="range" id="workers" min="1" max="80" value="12">
+          </div>
+          <div class="field-group">
+            <label for="duration">Duration (Weeks) <span class="val" id="durationVal">6</span></label>
+            <input type="range" id="duration" min="1" max="52" value="6">
+          </div>
+          <div class="field-group">
+            <label for="perimeter">Site Perimeter (ft) <span class="val" id="perimeterVal">400</span></label>
+            <input type="range" id="perimeter" min="50" max="3000" step="50" value="400">
+          </div>
+          <div class="field-group">
+            <label for="jobtype">Project Type</label>
+            <select id="jobtype">
+              <option value="site">Site / Building Construction</option>
+              <option value="road">Road / Highway</option>
+              <option value="utility">Utility / Trenching</option>
+              <option value="demo">Demolition</option>
+            </select>
+          </div>
+        </div>
+        <div class="estimator-results">
+          <div class="result-total">
+            <div class="label">Estimated Total</div>
+            <div class="amount" id="totalAmount">$0</div>
+          </div>
+          <div id="resultList"></div>
+        </div>
+        <div class="estimator-footer">
+          <p>Prices are catalog estimates for planning purposes. Get an exact quote with volume pricing and lead times.</p>
+          <a class="btn btn-primary" href="#" onclick="alert('This is a portfolio demo — quote requests are not connected to a live system.'); return false;">Request Formal Quote</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="catalog">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="sh-tag">// CATALOG</div>
+      <h2>Organized the way OSHA organizes it</h2>
+      <p>Four categories, by what's actually being protected — not by product type.</p>
+    </div>
+    <div class="cat-grid">
+      <div class="cat-item">
+        <span class="tag">HEAD</span>
+        <h3>Hard Hats &amp; Headwear</h3>
+        <p>Type I and Type II hard hats, liners, and chin straps for standard and cold-weather sites.</p>
+      </div>
+      <div class="cat-item">
+        <span class="tag">EYE / FACE</span>
+        <h3>Safety Glasses &amp; Shields</h3>
+        <p>Impact-rated eyewear and face shields for grinding, cutting, and demolition work.</p>
+      </div>
+      <div class="cat-item">
+        <span class="tag">HAND</span>
+        <h3>Work Gloves</h3>
+        <p>Cut-resistant, general labor, and chemical-rated gloves sold by the case.</p>
+      </div>
+      <div class="cat-item">
+        <span class="tag">SITE / SIGNAGE</span>
+        <h3>Cones, Tape &amp; Signs</h3>
+        <p>Traffic cones, barricade tape, and OSHA-format warning signage for perimeter control.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="compliance" class="compliance">
+  <div class="wrap">
+    <h2>Every item cross-checked against current PPE standards before it's listed.</h2>
+    <div class="compliance-tags">
+      <span>OSHA 1926</span>
+      <span>ANSI Z87.1</span>
+      <span>ANSI/ISEA 107</span>
+      <span>MUTCD SIGNAGE</span>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot-row">
+    <span>© 2026 SITEGUARD SUPPLY — PORTFOLIO DEMONSTRATION SITE</span>
+    <span>ESTIMATOR TOOL v1.0</span>
+  </div>
+</footer>
+
+<script>
+  // nav toggle
+  const navToggle = document.getElementById('navToggle');
+  const navList = document.getElementById('navList');
+  navToggle.addEventListener('click', () => {
+    const open = navList.classList.toggle('open');
+    navToggle.setAttribute('aria-expanded', open);
+  });
+  navList.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+    navList.classList.remove('open');
+    navToggle.setAttribute('aria-expanded', false);
+  }));
+
+  // estimator logic
+  const workers = document.getElementById('workers');
+  const duration = document.getElementById('duration');
+  const perimeter = document.getElementById('perimeter');
+  const jobtype = document.getElementById('jobtype');
+  const workersVal = document.getElementById('workersVal');
+  const durationVal = document.getElementById('durationVal');
+  const perimeterVal = document.getElementById('perimeterVal');
+  const totalAmount = document.getElementById('totalAmount');
+  const resultList = document.getElementById('resultList');
+
+  const jobFactors = {
+    site:    { conesPerFt: 1/60, signs: 3, signName: 'Site Perimeter Signs' },
+    road:    { conesPerFt: 1/30, signs: 6, signName: 'Traffic Control Signs' },
+    utility: { conesPerFt: 1/45, signs: 4, signName: 'Trench / Utility Signs' },
+    demo:    { conesPerFt: 1/50, signs: 5, signName: 'Demolition Hazard Signs' },
+  };
+
+  function fmt(n){ return '$' + n.toLocaleString('en-US', {maximumFractionDigits:0}); }
+
+  function calc(){
+    const w = parseInt(workers.value, 10);
+    const d = parseInt(duration.value, 10);
+    const p = parseInt(perimeter.value, 10);
+    const jf = jobFactors[jobtype.value];
+
+    workersVal.textContent = w;
+    durationVal.textContent = d;
+    perimeterVal.textContent = p;
+
+    const gloveSets = w * Math.ceil(d / 4);
+    const tapeRolls = Math.ceil((p * 1.1) / 300);
+    const cones = Math.max(4, Math.ceil(p * jf.conesPerFt));
+
+    const items = [
+      { cat:'Head', name:'Hard Hats', qty:w, unit:18, },
+      { cat:'Body', name:'Hi-Vis Vests (Class 2)', qty:Math.ceil(w*1.15), unit:14 },
+      { cat:'Eye', name:'Safety Glasses', qty:w, unit:6 },
+      { cat:'Hand', name:'Work Glove Sets', qty:gloveSets, unit:9 },
+      { cat:'Site', name:'Barricade Tape (300ft roll)', qty:tapeRolls, unit:11 },
+      { cat:'Site', name:'Traffic Cones (28")', qty:cones, unit:13 },
+      { cat:'Site', name:jf.signName, qty:jf.signs, unit:34 },
+    ];
+
+    let total = 0;
+    let html = '';
+    let lastCat = '';
+    items.forEach(it => {
+      const lineTotal = it.qty * it.unit;
+      total += lineTotal;
+      if(it.cat !== lastCat){
+        html += `<div class="result-cat">${it.cat}</div>`;
+        lastCat = it.cat;
+      }
+      html += `<div class="result-line">
+        <span class="item-name">${it.name}<span class="item-qty">× ${it.qty}</span></span>
+        <span class="item-price">${fmt(lineTotal)}</span>
+      </div>`;
+    });
+
+    resultList.innerHTML = html;
+    totalAmount.innerHTML = fmt(total) + ' <small>est.</small>';
+  }
+
+  [workers, duration, perimeter, jobtype].forEach(el => el.addEventListener('input', calc));
+  calc();
+</script>
+
+</body>
+</html>
