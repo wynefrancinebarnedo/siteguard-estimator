@@ -165,6 +165,37 @@
     font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:14px;text-transform:uppercase;letter-spacing:0.02em;margin-bottom:10px;
   }
   .field-group label .val{font-family:'IBM Plex Mono',monospace;color:var(--orange);font-size:15px;}
+
+  /* ---------- Owned checklist ---------- */
+  .owned-group label{margin-bottom:12px;}
+  .owned-list{display:flex;flex-direction:column;gap:10px;}
+  .field-group .owned-check{
+    display:flex;justify-content:flex-start;align-items:center;gap:10px;
+    font-family:'Inter',sans-serif;font-size:13.5px;color:var(--steel);font-weight:400;text-transform:none;letter-spacing:normal;
+    cursor:pointer;user-select:none;margin-bottom:0;
+  }
+  .owned-check input{
+    width:17px;height:17px;accent-color:var(--orange);cursor:pointer;flex-shrink:0;
+  }
+  .owned-check.checked{color:var(--black);font-weight:600;}
+
+  /* ---------- Readiness gauge ---------- */
+  .readiness-wrap{
+    display:flex;flex-direction:column;align-items:center;text-align:center;
+    padding-bottom:22px;margin-bottom:22px;border-bottom:1px dashed #4A473C;
+  }
+  .readiness-gauge{width:120px;height:120px;transform:rotate(-90deg);}
+  .readiness-track{fill:none;stroke:#2C2919;stroke-width:10;}
+  .readiness-fill{
+    fill:none;stroke:var(--orange);stroke-width:10;stroke-linecap:round;
+    stroke-dasharray:326.7;stroke-dashoffset:326.7;
+    transition:stroke-dashoffset .5s ease, stroke .3s ease;
+  }
+  .readiness-wrap{position:relative;}
+  .readiness-text{position:absolute;top:38px;left:50%;transform:translateX(-50%);}
+  .readiness-pct{font-family:'IBM Plex Mono',monospace;font-size:22px;color:var(--yellow);font-weight:600;}
+  .readiness-label{font-family:'IBM Plex Mono',monospace;font-size:9.5px;color:#8C876F;letter-spacing:0.1em;}
+  .readiness-caption{font-family:'IBM Plex Mono',monospace;font-size:11px;color:#B8B39F;margin-top:10px;}
   input[type="range"]{
     width:100%;height:6px;background:var(--line);border-radius:3px;
     appearance:none;outline:none;
@@ -241,6 +272,53 @@
     border:1px solid #3A3628;padding:9px 16px;font-family:'IBM Plex Mono',monospace;font-size:12px;color:#B8B39F;
   }
 
+  /* ---------- Testimonials ---------- */
+  .testimonial-wrap{position:relative;max-width:700px;margin:0 auto;text-align:center;}
+  .testimonial-slide{display:none;}
+  .testimonial-slide.active{display:block;animation:fadeInTest .4s ease;}
+  @keyframes fadeInTest{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+  .testimonial-quote{font-family:'Barlow Condensed',sans-serif;font-size:clamp(19px,2.4vw,25px);font-weight:600;line-height:1.4;margin-bottom:22px;color:var(--black);}
+  .testimonial-quote::before{content:'\201C';color:var(--orange);}
+  .testimonial-quote::after{content:'\201D';color:var(--orange);}
+  .testimonial-who{font-family:'IBM Plex Mono',monospace;font-size:12.5px;color:var(--steel);}
+  .testimonial-who strong{color:var(--black);font-family:'Inter',sans-serif;font-weight:600;}
+  .testimonial-nav{display:flex;justify-content:center;gap:10px;margin-top:32px;}
+  .testimonial-dot{
+    width:9px;height:9px;border-radius:50%;background:#D8CFB8;border:none;padding:0;cursor:pointer;transition:background .15s;
+  }
+  .testimonial-dot.active{background:var(--orange);}
+  .testimonial-arrow{
+    position:absolute;top:50%;transform:translateY(-50%);
+    background:none;border:1.5px solid var(--black);border-radius:50%;
+    width:36px;height:36px;display:flex;align-items:center;justify-content:center;
+    cursor:pointer;font-size:16px;color:var(--black);transition:background .15s,color .15s;
+  }
+  .testimonial-arrow:hover{background:var(--black);color:var(--paper);}
+  .testimonial-arrow.prev{left:-50px;}
+  .testimonial-arrow.next{right:-50px;}
+  @media (max-width:800px){
+    .testimonial-arrow{position:static;transform:none;margin:0 8px;}
+  }
+
+  /* ---------- FAQ ---------- */
+  .faq-list{max-width:760px;margin:0 auto;}
+  .faq-item{border-bottom:1px solid #D8CFB8;}
+  .faq-question{
+    width:100%;text-align:left;background:none;border:none;padding:22px 4px;
+    display:flex;justify-content:space-between;align-items:center;gap:16px;
+    font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:16.5px;color:var(--black);
+  }
+  .faq-icon{
+    flex-shrink:0;width:22px;height:22px;border:1.5px solid var(--orange);border-radius:50%;
+    display:flex;align-items:center;justify-content:center;color:var(--orange);font-size:14px;
+    transition:transform .2s;
+  }
+  .faq-item.open .faq-icon{transform:rotate(45deg);}
+  .faq-answer{
+    max-height:0;overflow:hidden;transition:max-height .25s ease;
+  }
+  .faq-answer p{padding:0 4px 22px;font-size:14px;color:var(--steel);max-width:640px;}
+
   /* ---------- Footer ---------- */
   footer{background:var(--charcoal);color:#7A7563;padding:26px 0;font-family:'IBM Plex Mono',monospace;font-size:11.5px;}
   .foot-row{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;}
@@ -260,6 +338,7 @@
         <li><a href="#estimator">Estimator</a></li>
         <li><a href="#catalog">Catalog</a></li>
         <li><a href="#compliance">Compliance</a></li>
+        <li><a href="#faq">FAQ</a></li>
       </ul>
     </nav>
   </div>
@@ -277,8 +356,8 @@
         <a class="btn btn-outline" href="#catalog">Browse Catalog</a>
       </div>
       <div class="hero-fact">
-        <div><strong>1,400+</strong>SITES SUPPLIED</div>
-        <div><strong>48HR</strong>SHIP ON STOCK ITEMS</div>
+        <div><strong data-count="1400" data-suffix="+">0+</strong>SITES SUPPLIED</div>
+        <div><strong data-count="48" data-suffix="HR">0HR</strong>SHIP ON STOCK ITEMS</div>
         <div><strong>OSHA</strong>ALIGNED CATEGORIES</div>
       </div>
     </div>
@@ -322,8 +401,23 @@
               <option value="demo">Demolition</option>
             </select>
           </div>
+          <div class="field-group owned-group">
+            <label>Already Have On Site?</label>
+            <div class="owned-list" id="ownedList"></div>
+          </div>
         </div>
         <div class="estimator-results">
+          <div class="readiness-wrap">
+            <svg class="readiness-gauge" viewBox="0 0 120 120" aria-hidden="true">
+              <circle class="readiness-track" cx="60" cy="60" r="52"/>
+              <circle class="readiness-fill" id="readinessFill" cx="60" cy="60" r="52"/>
+            </svg>
+            <div class="readiness-text">
+              <div class="readiness-pct" id="readinessPct">0%</div>
+              <div class="readiness-label">READY</div>
+            </div>
+            <div class="readiness-caption" id="readinessCaption">0 of 7 categories already on hand</div>
+          </div>
           <div class="result-total">
             <div class="label">Estimated Total</div>
             <div class="amount" id="totalAmount">$0</div>
@@ -398,6 +492,83 @@
   </div>
 </section>
 
+<section id="testimonials">
+  <div class="wrap">
+    <div class="section-head" style="margin-left:auto;margin-right:auto;text-align:center;max-width:600px;">
+      <div class="sh-tag">// FROM THE FIELD</div>
+      <h2>What crews are saying</h2>
+    </div>
+
+    <div class="testimonial-wrap">
+      <button class="testimonial-arrow prev" id="testPrev" aria-label="Previous testimonial">‹</button>
+      <button class="testimonial-arrow next" id="testNext" aria-label="Next testimonial">›</button>
+
+      <div class="testimonial-slide active">
+        <p class="testimonial-quote">The estimator saved us a full day of back-and-forth emails. We knew our PPE count before the crew even left the yard.</p>
+        <div class="testimonial-who"><strong>Marcus Webb</strong> — Site Super, Webb & Sons Grading</div>
+      </div>
+      <div class="testimonial-slide">
+        <p class="testimonial-quote">Ordered signage for a highway job using the calculator. Everything matched what we actually needed on site — no leftover cones this time.</p>
+        <div class="testimonial-who"><strong>Dana Ruiz</strong> — Traffic Control Lead, RuizCo</div>
+      </div>
+      <div class="testimonial-slide">
+        <p class="testimonial-quote">48-hour shipping actually held up. That mattered when our original PPE order came in short two weeks before a big pour.</p>
+        <div class="testimonial-who"><strong>Tomas Ilić</strong> — Project Manager, Ilić Construction</div>
+      </div>
+    </div>
+
+    <div class="testimonial-nav" id="testDots"></div>
+  </div>
+</section>
+
+<section id="faq" class="calc-section" style="background:var(--paper-dim);">
+  <div class="wrap">
+    <div class="section-head" style="margin-left:auto;margin-right:auto;text-align:center;max-width:600px;">
+      <div class="sh-tag">// QUESTIONS</div>
+      <h2>Before you order</h2>
+    </div>
+
+    <div class="faq-list">
+      <div class="faq-item">
+        <button class="faq-question">
+          How accurate is the estimator's pricing?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-answer">
+          <p>It's built from our current catalog pricing and typical usage patterns, so it's a strong planning number — final invoices can shift slightly based on stock availability and any site-specific substitutions.</p>
+        </div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question">
+          Do you offer discounts for bulk orders?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-answer">
+          <p>Yes — orders over 50 units per item typically qualify for volume pricing. Request a formal quote through the estimator and we'll follow up with any applicable discount.</p>
+        </div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question">
+          What if my crew size changes mid-project?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-answer">
+          <p>Re-run the estimator with your new numbers any time — there's no penalty for reordering, and returning unused PPE in original packaging is accepted within 30 days.</p>
+        </div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question">
+          Can I get custom signage with my company logo?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-answer">
+          <p>Yes, custom-branded signage is available as an add-on outside the standard estimator — mention it in your quote request and we'll follow up with proofs and pricing.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <footer>
   <div class="wrap foot-row">
     <span>© 2026 SITEGUARD SUPPLY — PORTFOLIO DEMONSTRATION SITE</span>
@@ -406,6 +577,36 @@
 </footer>
 
 <script>
+  // ---- Animated stat counters (count up when scrolled into view) ----
+  function animateCounter(el){
+    const target = parseInt(el.getAttribute('data-count'), 10);
+    const suffix = el.getAttribute('data-suffix') || '';
+    const duration = 1400;
+    const start = performance.now();
+
+    function tick(now){
+      const progress = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3); // ease-out cubic
+      const current = Math.round(target * eased);
+      el.textContent = current.toLocaleString('en-US') + suffix;
+      if (progress < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  const counterEls = document.querySelectorAll('[data-count]');
+  if (counterEls.length) {
+    const counterObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          animateCounter(entry.target);
+          counterObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.6 });
+    counterEls.forEach(el => counterObserver.observe(el));
+  }
+
   // nav toggle
   const navToggle = document.getElementById('navToggle');
   const navList = document.getElementById('navList');
@@ -445,6 +646,36 @@
     demo: 'Demolition',
   };
 
+  // ---- "Already have on site" checklist ----
+  const CHECKLIST_ITEMS = [
+    { key: 'hardhats', label: 'Hard Hats' },
+    { key: 'vests', label: 'Hi-Vis Vests' },
+    { key: 'glasses', label: 'Safety Glasses' },
+    { key: 'gloves', label: 'Work Gloves' },
+    { key: 'tape', label: 'Barricade Tape' },
+    { key: 'cones', label: 'Traffic Cones' },
+    { key: 'signs', label: 'Warning Signage' },
+  ];
+  const ownedSet = new Set();
+  const ownedListEl = document.getElementById('ownedList');
+  CHECKLIST_ITEMS.forEach(ci => {
+    const row = document.createElement('label');
+    row.className = 'owned-check';
+    row.innerHTML = `<input type="checkbox" data-key="${ci.key}"> ${ci.label}`;
+    const input = row.querySelector('input');
+    input.addEventListener('change', () => {
+      if (input.checked) { ownedSet.add(ci.key); row.classList.add('checked'); }
+      else { ownedSet.delete(ci.key); row.classList.remove('checked'); }
+      calc();
+    });
+    ownedListEl.appendChild(row);
+  });
+
+  const READINESS_CIRC = 326.7256;
+  const readinessFill = document.getElementById('readinessFill');
+  const readinessPct = document.getElementById('readinessPct');
+  const readinessCaption = document.getElementById('readinessCaption');
+
   // Single source of truth: recomputes the item list + total from current inputs.
   // Used by both the live on-screen results and the Excel export, so they can never drift apart.
   function buildEstimate(){
@@ -458,17 +689,22 @@
     const cones = Math.max(4, Math.ceil(p * jf.conesPerFt));
 
     const items = [
-      { cat:'Head', name:'Hard Hats', qty:w, unit:18 },
-      { cat:'Body', name:'Hi-Vis Vests (Class 2)', qty:Math.ceil(w*1.15), unit:14 },
-      { cat:'Eye', name:'Safety Glasses', qty:w, unit:6 },
-      { cat:'Hand', name:'Work Glove Sets', qty:gloveSets, unit:9 },
-      { cat:'Site', name:'Barricade Tape (300ft roll)', qty:tapeRolls, unit:11 },
-      { cat:'Site', name:'Traffic Cones (28")', qty:cones, unit:13 },
-      { cat:'Site', name:jf.signName, qty:jf.signs, unit:34 },
+      { key:'hardhats', cat:'Head', name:'Hard Hats', qty:w, unit:18 },
+      { key:'vests', cat:'Body', name:'Hi-Vis Vests (Class 2)', qty:Math.ceil(w*1.15), unit:14 },
+      { key:'glasses', cat:'Eye', name:'Safety Glasses', qty:w, unit:6 },
+      { key:'gloves', cat:'Hand', name:'Work Glove Sets', qty:gloveSets, unit:9 },
+      { key:'tape', cat:'Site', name:'Barricade Tape (300ft roll)', qty:tapeRolls, unit:11 },
+      { key:'cones', cat:'Site', name:'Traffic Cones (28")', qty:cones, unit:13 },
+      { key:'signs', cat:'Site', name:jf.signName, qty:jf.signs, unit:34 },
     ];
 
     let total = 0;
-    items.forEach(it => { it.lineTotal = it.qty * it.unit; total += it.lineTotal; });
+    items.forEach(it => {
+      it.owned = ownedSet.has(it.key);
+      it.wouldCost = it.qty * it.unit;
+      it.lineTotal = it.owned ? 0 : it.wouldCost;
+      total += it.lineTotal;
+    });
 
     return {
       meta: { workers: w, duration: d, perimeter: p, jobType: jobLabels[jobtype.value] },
@@ -491,14 +727,30 @@
         html += `<div class="result-cat">${it.cat}</div>`;
         lastCat = it.cat;
       }
-      html += `<div class="result-line">
-        <span class="item-name">${it.name}<span class="item-qty">× ${it.qty}</span></span>
-        <span class="item-price">${fmt(it.lineTotal)}</span>
-      </div>`;
+      if (it.owned) {
+        html += `<div class="result-line">
+          <span class="item-name">${it.name}<span class="item-qty">× ${it.qty}</span></span>
+          <span class="item-price" style="color:#6B8F7A;">✓ Already stocked</span>
+        </div>`;
+      } else {
+        html += `<div class="result-line">
+          <span class="item-name">${it.name}<span class="item-qty">× ${it.qty}</span></span>
+          <span class="item-price">${fmt(it.lineTotal)}</span>
+        </div>`;
+      }
     });
 
     resultList.innerHTML = html;
     totalAmount.innerHTML = fmt(est.total) + ' <small>est.</small>';
+
+    // Readiness gauge
+    const ownedCount = ownedSet.size;
+    const totalCats = CHECKLIST_ITEMS.length;
+    const pct = Math.round((ownedCount / totalCats) * 100);
+    readinessFill.style.strokeDashoffset = READINESS_CIRC * (1 - ownedCount / totalCats);
+    readinessFill.style.stroke = pct === 100 ? 'var(--yellow)' : 'var(--orange)';
+    readinessPct.textContent = pct + '%';
+    readinessCaption.textContent = `${ownedCount} of ${totalCats} categories already on hand`;
   }
 
   [workers, duration, perimeter, jobtype].forEach(el => el.addEventListener('input', calc));
@@ -619,6 +871,55 @@
     doc.text('Prices are catalog estimates for planning purposes and may change based on site conditions, volume, and lead times.', 14, finalY + 10, { maxWidth: 180 });
 
     doc.save(`SiteGuard_Quote_${safeFileName(q.clientName)}.pdf`);
+  });
+
+  // ---- Testimonials carousel ----
+  const testSlides = document.querySelectorAll('.testimonial-slide');
+  const testDotsWrap = document.getElementById('testDots');
+  let testIndex = 0;
+  let testTimer;
+
+  testSlides.forEach((_, i) => {
+    const dot = document.createElement('button');
+    dot.className = 'testimonial-dot' + (i === 0 ? ' active' : '');
+    dot.setAttribute('aria-label', `Go to testimonial ${i + 1}`);
+    dot.addEventListener('click', () => goToTest(i));
+    testDotsWrap.appendChild(dot);
+  });
+  const testDots = document.querySelectorAll('.testimonial-dot');
+
+  function goToTest(i){
+    testSlides[testIndex].classList.remove('active');
+    testDots[testIndex].classList.remove('active');
+    testIndex = (i + testSlides.length) % testSlides.length;
+    testSlides[testIndex].classList.add('active');
+    testDots[testIndex].classList.add('active');
+    resetTestTimer();
+  }
+  function resetTestTimer(){
+    clearInterval(testTimer);
+    testTimer = setInterval(() => goToTest(testIndex + 1), 6000);
+  }
+
+  document.getElementById('testPrev').addEventListener('click', () => goToTest(testIndex - 1));
+  document.getElementById('testNext').addEventListener('click', () => goToTest(testIndex + 1));
+  resetTestTimer();
+
+  // ---- FAQ accordion ----
+  document.querySelectorAll('.faq-item').forEach(item => {
+    const question = item.querySelector('.faq-question');
+    const answer = item.querySelector('.faq-answer');
+    question.addEventListener('click', () => {
+      const isOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item.open').forEach(openItem => {
+        openItem.classList.remove('open');
+        openItem.querySelector('.faq-answer').style.maxHeight = null;
+      });
+      if (!isOpen) {
+        item.classList.add('open');
+        answer.style.maxHeight = answer.scrollHeight + 'px';
+      }
+    });
   });
 </script>
 
